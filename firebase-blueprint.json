@@ -1,0 +1,126 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "createdAt": { "type": "number" },
+        "settings": {
+          "type": "object",
+          "properties": {
+            "focusGoal": { "type": "string" },
+            "timerDurations": {
+              "type": "object",
+              "properties": {
+                "pomodoro": { "type": "number" },
+                "short": { "type": "number" },
+                "long": { "type": "number" }
+              }
+            }
+          }
+        }
+      },
+      "required": ["uid", "email"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "A productivity task",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["todo", "doing", "done"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "category": { "type": "string" },
+        "dueDate": { "type": "number" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["userId", "title", "status", "priority", "createdAt"]
+    },
+    "Note": {
+      "title": "Note",
+      "description": "A creative thought or note",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "color": { "type": "string" },
+        "folder": { "type": "string" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["userId", "updatedAt"]
+    },
+    "Habit": {
+      "title": "Habit",
+      "description": "A recurring habit to track",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "icon": { "type": "string" },
+        "color": { "type": "string" },
+        "streak": { "type": "number" },
+        "lastCompleted": { "type": "number" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["userId", "title", "createdAt"]
+    },
+    "HabitEntry": {
+      "title": "Habit Entry",
+      "description": "A record of habit completion on a specific day",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "habitId": { "type": "string" },
+        "date": { "type": "string" },
+        "timestamp": { "type": "number" }
+      },
+      "required": ["userId", "habitId", "date"]
+    },
+    "FocusSession": {
+      "title": "Focus Session",
+      "description": "A completed focus session record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "label": { "type": "string" },
+        "duration": { "type": "number" },
+        "completedAt": { "type": "number" }
+      },
+      "required": ["userId", "duration", "completedAt"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "Private user profiles"
+    },
+    "tasks/{taskId}": {
+      "schema": "Task",
+      "description": "User tasks"
+    },
+    "notes/{noteId}": {
+      "schema": "Note",
+      "description": "User notes"
+    },
+    "habits/{habitId}": {
+      "schema": "Habit",
+      "description": "User habits"
+    },
+    "habit_entries/{entryId}": {
+      "schema": "HabitEntry",
+      "description": "Daily habit completions"
+    },
+    "focus_sessions/{sessionId}": {
+      "schema": "FocusSession",
+      "description": "Focus history"
+    }
+  }
+}

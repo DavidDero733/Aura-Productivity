@@ -1,0 +1,77 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Playfair Display", serif;
+}
+
+@layer base {
+  :root {
+    --bg: #0a0a0b;
+    --fg: #f8f8f8;
+    --accent: #8b5cf6;
+    --accent-fg: #ffffff;
+    --muted: #1e1e20;
+    --muted-fg: #a1a1aa;
+    --border: #27272a;
+    --radius: 12px;
+  }
+
+  [data-theme='midnight'] {
+    --bg: #09090b;
+    --fg: #fafafa;
+    --accent: #6366f1;
+    --accent-fg: #ffffff;
+    --muted: #18181b;
+    --muted-fg: #71717a;
+    --border: #27272a;
+    --card: #18181b;
+  }
+
+  [data-theme='zen'] {
+    --bg: #fdfcf8;
+    --fg: #1a2e1a;
+    --accent: #4a6741;
+    --accent-fg: #ffffff;
+    --muted: #f4f2e8;
+    --muted-fg: #606c5a;
+    --border: #e2e0d1;
+    --card: #ffffff;
+  }
+
+  [data-theme='cyber'] {
+    --bg: #050505;
+    --fg: #00ffcc;
+    --accent: #ff00ff;
+    --accent-fg: #000000;
+    --muted: #111111;
+    --muted-fg: #00ccaa;
+    --border: #333333;
+    --card: #0a0a0a;
+  }
+
+  [data-theme='minimal'] {
+    --bg: #ffffff;
+    --fg: #000000;
+    --accent: #000000;
+    --accent-fg: #ffffff;
+    --muted: #f5f5f5;
+    --muted-fg: #737373;
+    --border: #e5e5e5;
+    --card: #ffffff;
+  }
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  transition: background-color 0.4s ease-in-out, color 0.4s ease-in-out;
+}
+
+.theme-transition {
+  transition: all 0.4s ease-in-out;
+}
+

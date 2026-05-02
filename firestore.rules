@@ -1,0 +1,118 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 0.1 Global Helpers
+    function isSignedIn() { return request.auth != null; }
+    function isVerified() { return isSignedIn() && request.auth.token.email_verified == true; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    
+    // Identity/Owner check
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function isDataOwner() { return isSignedIn() && request.auth.uid == existing().userId; }
+    function isNewDataOwner() { return isSignedIn() && request.auth.uid == incoming().userId; }
+
+    // 1. User Profiles
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && isValidUser(incoming()) && 
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'settings']);
+      
+      function isValidUser(user) {
+        return user.uid == request.auth.uid &&
+               user.email is string && user.email.size() <= 256 &&
+               user.createdAt is number;
+      }
+    }
+
+    // 2. Tasks
+    match /tasks/{taskId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isDataOwner();
+      allow create: if isNewDataOwner() && isValidTask(incoming());
+      allow update: if isDataOwner() && isValidTask(incoming()) && (
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']) ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'priority', 'status', 'dueDate', 'category'])
+      );
+      allow delete: if isDataOwner();
+
+      function isValidTask(task) {
+        return task.userId == request.auth.uid &&
+               task.title is string && task.title.size() > 0 && task.title.size() <= 200 &&
+               task.status in ['todo', 'doing', 'done'] &&
+               task.priority in ['low', 'medium', 'high'] &&
+               (task.get('category', 'none') is string) &&
+               task.createdAt is number &&
+               (task.get('dueDate', 0) is number);
+      }
+    }
+
+    // 3. Notes
+    match /notes/{noteId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isDataOwner();
+      allow create: if isNewDataOwner() && isValidNote(incoming());
+      allow update: if isDataOwner() && isValidNote(incoming()) && 
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'color', 'updatedAt', 'folder']);
+      allow delete: if isDataOwner();
+
+      function isValidNote(note) {
+        return note.userId == request.auth.uid &&
+               (note.get('folder', 'none') is string) &&
+               note.updatedAt is number;
+      }
+    }
+
+    // 4. Focus Sessions
+    match /focus_sessions/{sessionId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isDataOwner();
+      allow create: if isNewDataOwner() && isValidSession(incoming());
+      allow delete: if isDataOwner();
+
+      function isValidSession(session) {
+        return session.userId == request.auth.uid &&
+               session.duration is number &&
+               session.completedAt is number;
+      }
+    }
+
+    // 5. Habits
+    match /habits/{habitId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isDataOwner();
+      allow create: if isNewDataOwner() && isValidHabit(incoming());
+      allow update: if isDataOwner() && isValidHabit(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'icon', 'color', 'streak', 'lastCompleted']);
+      allow delete: if isDataOwner();
+
+      function isValidHabit(habit) {
+        return habit.userId == request.auth.uid &&
+               habit.title is string && habit.title.size() <= 100 &&
+               habit.streak is number &&
+               habit.createdAt is number;
+      }
+    }
+
+    // 6. Habit Entries
+    match /habit_entries/{entryId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isDataOwner();
+      allow create: if isNewDataOwner() && isValidEntry(incoming());
+      allow delete: if isDataOwner();
+
+      function isValidEntry(entry) {
+        return entry.userId == request.auth.uid &&
+               entry.habitId is string &&
+               entry.date is string && entry.date.size() == 10; // YYYY-MM-DD
+      }
+    }
+  }
+}
